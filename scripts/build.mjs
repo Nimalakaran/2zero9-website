@@ -18,8 +18,9 @@ const secureUrl = (value, label) => {
 };
 const site = new URL(secureUrl(c.siteUrl, 'siteUrl')).origin;
 if (!/^[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}$/.test(c.supportEmail)) throw new Error('Invalid supportEmail');
-const required = ['privacyUrl','accountDeletionUrl','driverAccountDeletionUrl','termsUrl','refundUrl'];
-for (const key of [...required,'customerWeb','driverWeb']) {
+// Terms and refund/cancellation pages are OPTIONAL for now: when termsUrl or refundUrl is blank, those links and cards are simply left out (no blank pages).
+const required = ['privacyUrl','accountDeletionUrl','driverAccountDeletionUrl'];
+for (const key of [...required,'termsUrl','refundUrl','customerWeb','driverWeb']) {
   secureUrl(c[key], key);
   if (production && required.includes(key) && !c[key]) throw new Error('Production blocked: set the verified ' + key + ' in src/config.mjs.');
 }
@@ -63,7 +64,7 @@ function footer() {
      <p>${link(c.supportEmail, 'mailto:'+c.supportEmail)}</p></div>
     ${col('Services',c.services.map(s=>[s.title,'/services/'+s.id+'/']))}
     ${col('Company',[['About 2zero9','/about/'],['Become a driver','/drive/'],['Become a partner','/partners/'],['Safety','/safety/']])}
-    ${col('Support & legal',[['Help centre','/help/'],['Privacy policy',c.privacyUrl||'/legal/#privacy'],['Account deletion','/legal/#deletion'],['Terms',c.termsUrl||'/legal/#terms'],['Refunds & cancellations',c.refundUrl||'/legal/#refunds']])}
+    ${col('Support & legal',[['Help centre','/help/'],['Privacy policy',c.privacyUrl||'/legal/#privacy'],['Account deletion','/legal/#deletion'],...(c.termsUrl?[['Terms',c.termsUrl]]:[]),...(c.refundUrl?[['Refunds & cancellations',c.refundUrl]]:[])])}
    </div><div class="footer-bottom"><span>© ${new Date().getFullYear()} 2zero9 · Operated by ${esc(c.company)}</span><span>Made for Australia.</span></div>
   </div></footer>`;
 }
@@ -176,8 +177,8 @@ add('/safety/','Safety information | 2zero9','Practical safety and security advi
 const legalItems = [
  ['privacy','Privacy policy','Learn how the relevant app collects, uses and handles personal information.',c.privacyUrl,'Privacy enquiry'],
  ['deletion','Account deletion','Customers can delete their account in the 2zero9 Food app or on the customer deletion page. Drivers close their account by emailing support, as explained on the driver page.',c.accountDeletionUrl,'Account deletion enquiry'],
- ['terms','Terms and conditions','Review the terms that apply to the specific service before booking or ordering.',c.termsUrl,'Terms enquiry'],
- ['refunds','Refunds and cancellations','Review the applicable service-specific cancellation and refund policy.',c.refundUrl,'Refund or cancellation enquiry']
+ ...(c.termsUrl?[['terms','Terms and conditions','Review the terms that apply to the specific service before booking or ordering.',c.termsUrl,'Terms enquiry']]:[]),
+ ...(c.refundUrl?[['refunds','Refunds and cancellations','Review the applicable service-specific cancellation and refund policy.',c.refundUrl,'Refund or cancellation enquiry']]:[])
 ];
 add('/legal/','Privacy and legal | 2zero9','Find 2zero9 policy links and account deletion information.',interior('Privacy & legal','Find our service policies and account management information.',`
  <div class="content-grid">${legalItems.map(([id,title,desc,url,subject])=>'<article class="info-card" id="'+id+'"><h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p>'+(url?button(id==='deletion'?'Customer account deletion':'Read '+title.toLowerCase(),url)+(id==='deletion'&&c.driverAccountDeletionUrl?' '+button('Driver account closure',c.driverAccountDeletionUrl,'outline'):''):'<p class="notice">Policy link is not yet configured for this website preview.</p>'+button('Contact support',mail(subject),'outline'))+'</article>').join('')}</div>

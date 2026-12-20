@@ -12,7 +12,7 @@ export const config = {
   // Customers can delete their account inside the app and on this page; drivers close theirs by email, explained on their page.
   accountDeletionUrl: 'https://food.2zero9.com.au/delete-account/',
   driverAccountDeletionUrl: 'https://fooddriver.2zero9.com.au/delete-account/',
-  // NOT published yet. Left blank on purpose: the production build refuses to run until the owner supplies real, approved pages.
+  // Terms and refund/cancellation pages do not exist yet. While blank, the site simply leaves those links out. Set them to real, approved public URLs to show them.
   termsUrl: '',
   refundUrl: '',
   supportPhone: '',
