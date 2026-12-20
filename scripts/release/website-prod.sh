@@ -75,7 +75,7 @@ rollback(){ echo "!! ROLLING BACK"
 
 echo "-- 3. Amplify app and site"
 cat > "$B/rules.json" <<JSON
-[{"source":"https://$DOMAIN","target":"https://$WWW","status":"301"},{"source":"/<*>","target":"/404.html","status":"404"}]
+[{"source":"https://$DOMAIN","target":"https://$WWW","status":"301"},{"source":"/<*>","target":"/404.html","status":"404-200"}]
 JSON
 cat > "$B/headers.yml" <<'YML'
 customHeaders:
