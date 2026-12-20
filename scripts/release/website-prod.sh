@@ -137,8 +137,9 @@ fi
 for i in $(seq 1 60); do A=$(awsr amplify get-domain-association --app-id $APP --domain-name $DOMAIN --output json); P=$(python3 - "$A" <<'PY'
 import json, sys
 d = json.loads(sys.argv[1])['domainAssociation']
-recs = {s['subDomainSetting']['prefix']: (s.get('dnsRecord') or '') for s in d['subDomains']}
-print(recs.get('www', '') + '|' + recs.get('', ''))
+recs = {(s['subDomainSetting'].get('prefix') or ''): (s.get('dnsRecord') or '') for s in d['subDomains']}   # the root has an empty prefix, which Amplify may leave out
+w, r = recs.get('www', ''), recs.get('', '')
+print(('' if 'pending' in w or 'pending' in r else w + '|' + r) if (w and r) else '|')   # wait until Amplify has filled in both addresses
 PY
 ); WR=${P%%|*}; RR=${P##*|}; [ -n "$WR" ] && [ -n "$RR" ] && break; sleep 10; done
 echo "  www record: $WR"; echo "  root record: $RR"
