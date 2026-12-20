@@ -44,8 +44,8 @@ k "tests pass (pages, links, assets)" 0 "$(npm test >"$B.test.log" 2>&1; echo $?
 k "12 pages built" 12 "$(find dist -name '*.html' | wc -l)"
 k "robots.txt allows indexing and names the www sitemap" 2 "$(grep -c -e '^Allow: /' -e 'Sitemap: https://www.2zero9.com.au/sitemap.xml' dist/robots.txt)"
 k "no Terms or Refunds links to blank pages" 0 "$(grep -rlE '/legal/#(terms|refunds)' dist | wc -l)"
-k "no trackers, no external scripts or fonts" 0 "$(grep -rliE 'googletagmanager|google-analytics|fonts.googleapis|facebook|<script src=\"https?://' dist | wc -l)"
-k "no inline scripts or styles (so the strict security policy works)" 0 "$(grep -rlE '<style|style=\"|onclick=' dist --include=*.html | wc -l)"
+k "no trackers, no external scripts or fonts" 0 "$(grep -rliE 'googletagmanager|google-analytics|fonts\.googleapis|facebook|<script[^>]+src=.https?://' dist | wc -l)"
+k "no inline scripts or styles (so the strict security policy works)" 0 "$( (grep -rlF '<style' dist --include=*.html; grep -rlF 'style="' dist --include=*.html; grep -rlF 'onclick=' dist --include=*.html; grep -rlE '<script>' dist --include=*.html) | sort -u | wc -l)"
 BAD=0; for u in $(grep -rhoE 'href="https://[^"]+"' dist --include=*.html | sed 's/href="//;s/"$//' | grep -v '^https://www.2zero9.com.au/' | sort -u); do s=$(c "$u"); case "$s" in 200|301|302) ;; *) echo "    link problem: $u -> $s"; BAD=1;; esac; done
 k "every outside link answers" 0 $BAD
 mkdir -p "$B"; chmod 700 "$B"; (cd dist && rm -f "$B/site.zip" && zip -qr "$B/site.zip" . -x '.*')
