@@ -1,14 +1,18 @@
 // Review this file before a public deployment. Blank URLs are intentional.
 // Only set service.enabled to true after the target app and launch area are verified.
 export const config = {
-  siteUrl: 'https://2zero9.com.au',
+  siteUrl: 'https://www.2zero9.com.au',   // canonical address; the bare 2zero9.com.au redirects here
   company: 'Techway Pty Ltd',
   supportEmail: 'support@2zero9.com.au',
   customerWeb: 'https://food.2zero9.com.au/',
   driverWeb: 'https://fooddriver.2zero9.com.au/',
   // Set to confirmed public, app-specific URLs (existing Kiro policy pages).
-  privacyUrl: '',
-  accountDeletionUrl: '',
+  // One published policy covers the customer, driver and restaurant apps (it has a section for each).
+  privacyUrl: 'https://food.2zero9.com.au/privacy-policy/',
+  // Customers can delete their account inside the app and on this page; drivers close theirs by email, explained on their page.
+  accountDeletionUrl: 'https://food.2zero9.com.au/delete-account/',
+  driverAccountDeletionUrl: 'https://fooddriver.2zero9.com.au/delete-account/',
+  // Terms and refund/cancellation pages do not exist yet. While blank, the site simply leaves those links out. Set them to real, approved public URLs to show them.
   termsUrl: '',
   refundUrl: '',
   supportPhone: '',
