@@ -145,8 +145,21 @@ PY
 echo "  www record: $WR"; echo "  root record: $RR"
 WT=$(echo "$WR" | awk '{print $3}'); RT=$(echo "$RR" | awk '{print $NF}')
 [ -n "$WT" ] && [ -n "$RT" ] || { echo "Amplify did not give the website addresses"; rollback; exit 1; }
-r53 CREATE $WWW. CNAME "{\"TTL\":300,\"ResourceRecords\":[{\"Value\":\"$WT\"}]}" || { rollback; exit 1; }; echo "  added www"
-r53 CREATE $DOMAIN. A "{\"AliasTarget\":{\"HostedZoneId\":\"$CF_ZONE\",\"DNSName\":\"$RT\",\"EvaluateTargetHealth\":false}}" || { rollback; exit 1; }; echo "  added the root alias"
+# Amplify adds the www and root records itself when the domain is in this account's Route 53. Give it a minute, then check them; add only what is missing.
+for i in $(seq 1 12); do [ "$(has_rec $WWW. CNAME)" = yes ] && [ "$(has_rec $DOMAIN. A)" = yes ] && break; sleep 5; done
+rec_value(){ zone_json | python3 -c "
+import json, sys
+n, t = sys.argv[1], sys.argv[2]
+for r in json.load(sys.stdin)['ResourceRecordSets']:
+    if r['Name'] == n and r['Type'] == t:
+        print((r.get('AliasTarget', {}).get('DNSName') or ','.join(x['Value'] for x in r.get('ResourceRecords', []))).rstrip('.').lower())
+" "$1" "$2"; }
+if [ "$(has_rec $WWW. CNAME)" = no ]; then r53 CREATE $WWW. CNAME "{\"TTL\":300,\"ResourceRecords\":[{\"Value\":\"$WT\"}]}" || { rollback; exit 1; }; echo "  added www"; else echo "  www was added by Amplify"; fi
+if [ "$(has_rec $DOMAIN. A)" = no ]; then r53 CREATE $DOMAIN. A "{\"AliasTarget\":{\"HostedZoneId\":\"$CF_ZONE\",\"DNSName\":\"$RT\",\"EvaluateTargetHealth\":false}}" || { rollback; exit 1; }; echo "  added the root alias"; else echo "  the root record was added by Amplify"; fi
+F=0
+k "www points at the Amplify distribution" "$(echo $WT | sed 's/\.$//' | tr A-Z a-z)" "$(rec_value $WWW. CNAME)"
+k "root points at the Amplify distribution" "$(echo $RT | sed 's/\.$//' | tr A-Z a-z)" "$(rec_value $DOMAIN. A)"
+[ $F -eq 0 ] || { rollback; exit 1; }
 echo "  waiting for the certificate and the domain (usually 5 to 20 minutes)"
 for i in $(seq 1 150); do S=$(awsr amplify get-domain-association --app-id $APP --domain-name $DOMAIN --query domainAssociation.domainStatus --output text); echo "    $(date +%T) $S"; [ "$S" = AVAILABLE ] && break; case "$S" in FAILED) break;; esac; sleep 12; done
 F=0; k "domain is available" AVAILABLE "$S"; [ $F -eq 0 ] || { rollback; exit 1; }
