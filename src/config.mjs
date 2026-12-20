@@ -4,7 +4,7 @@ export const config = {
   siteUrl: 'https://www.2zero9.com.au',   // canonical address; the bare 2zero9.com.au redirects here
   company: 'Techway Pty Ltd',
   supportEmail: 'support@2zero9.com.au',
-  customerWeb: 'https://food.2zero9.com.au/',
+  customerWeb: 'https://customer.2zero9.com.au/',
   driverWeb: 'https://fooddriver.2zero9.com.au/',
   // Set to confirmed public, app-specific URLs (existing Kiro policy pages).
   // One published policy covers the customer, driver and restaurant apps (it has a section for each).
